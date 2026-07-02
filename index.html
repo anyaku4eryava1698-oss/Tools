@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор unit-економіки</title>
+<style>
+  :root{
+    --green:#0F3D33; --green2:#0F6E56; --greenL:#E1F5EE;
+    --blue:#1D4ED8; --blueL:#DDEBF7; --ink:#1f2a28; --mut:#6b7280; --bg:#f6f7f9; --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:20px;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;color:var(--green);margin:0 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .row:last-child{margin-bottom:0}
+  .lbl{font-size:14px;color:var(--mut);flex:0 0 150px}
+  input[type=number]{flex:1;min-width:0;font:inherit;font-weight:700;color:var(--blue);background:var(--blueL);
+    border:1px solid #c7d7f5;border-radius:8px;padding:8px 10px;text-align:right}
+  input[type=range]{flex:1;min-width:0;accent-color:var(--green2);height:22px}
+  .out{font-size:14px;font-weight:700;min-width:52px;text-align:right}
+  .unit{font-size:13px;color:var(--mut);min-width:32px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)} .lbl{flex-basis:120px}}
+  .m{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .m .cap{font-size:12px;color:var(--mut);margin:0 0 4px}
+  .m .val{font-size:20px;font-weight:700;margin:0;color:var(--ink)}
+  .m.hero{background:var(--greenL);border-color:#bfe0d4}
+  .m.hero .cap,.m.hero .val{color:var(--green)}
+  .m .tag{font-size:11px;color:var(--mut);margin:2px 0 0}
+  .note{font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}
+  .note b{color:var(--green)}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  button{font:inherit;font-size:13px;color:var(--green);background:#fff;border:1px solid #cdd8d4;border-radius:8px;padding:7px 14px;cursor:pointer}
+  button:hover{background:var(--greenL)}
+  .sec{font-size:12px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--green);border-radius:6px;padding:4px 10px;display:inline-block;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Калькулятор unit-економіки</h1>
+  <p class="sub">Рухай повзунки — рахує наживо. Значення зберігаються у браузері.</p>
+
+  <div class="card">
+    <span class="sec">ВХІДНІ ДАНІ</span>
+    <div class="row">
+      <span class="lbl">Середній чек</span>
+      <input type="number" id="chek" value="70000" step="1000">
+      <span class="unit">грн</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Ціль продажів / міс</span>
+      <input type="number" id="goal" value="25" step="1">
+      <span class="unit">шт</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Маржа</span>
+      <input type="range" id="margin" min="0" max="80" value="30" step="1">
+      <span class="out" id="margin_v">30%</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Частка на рекламу</span>
+      <input type="range" id="share" min="0" max="100" value="25" step="1">
+      <span class="out" id="share_v">25%</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Конверсія лід→продаж</span>
+      <input type="range" id="conv" min="1" max="50" value="15" step="1">
+      <span class="out" id="conv_v">15%</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="m"><p class="cap">Маржа з продажу</p><p class="val" id="o_margin">—</p><p class="tag">чек − собівартість</p></div>
+    <div class="m"><p class="cap">Ліміт CAC</p><p class="val" id="o_cac">—</p><p class="tag">max за клієнта</p></div>
+    <div class="m hero"><p class="cap">Стеля ціни ліда</p><p class="val" id="o_cpl">—</p><p class="tag">max за лід</p></div>
+    <div class="m"><p class="cap">Потрібно лідів / міс</p><p class="val" id="o_leads">—</p></div>
+    <div class="m"><p class="cap">Бюджет / міс</p><p class="val" id="o_budget">—</p></div>
+    <div class="m"><p class="cap">Реклама від обороту</p><p class="val" id="o_ad">—</p></div>
+  </div>
+
+  <div class="note">
+    <b>Головна цифра — стеля ціни ліда.</b> Реальний CPL з кабінету має бути нижче за неї — тоді працюєш у плюс.
+    Конверсію став від того самого «ліда»: якщо CPL = вартість квіза, то конверсія квіз→продаж (нижча).
+  </div>
+
+  <div class="foot">
+    <span style="font-size:12px;color:var(--mut)">Дані з брифу · конверсія — консервативний старт</span>
+    <button onclick="reset()">Скинути</button>
+  </div>
+</div>
+
+<script>
+  var ids=['chek','goal','margin','share','conv'];
+  var defs={chek:70000,goal:25,margin:30,share:25,conv:15};
+  function fmt(n){return Math.round(n).toLocaleString('uk-UA')+' грн';}
+  function calc(){
+    var chek=+chekEl.value||0, goal=+goalEl.value||0,
+        m=+marginEl.value||0, s=+shareEl.value||0, c=+convEl.value||1;
+    margin_v.textContent=m+'%'; share_v.textContent=s+'%'; conv_v.textContent=c+'%';
+    var mUah=chek*m/100, cac=mUah*s/100, cpl=cac*c/100,
+        leads=Math.round(goal/(c/100)), budget=cac*goal,
+        turn=chek*goal, ad=turn>0?budget/turn*100:0;
+    o_margin.textContent=fmt(mUah);
+    o_cac.textContent=fmt(cac);
+    o_cpl.textContent=fmt(cpl);
+    o_leads.textContent=leads.toLocaleString('uk-UA');
+    o_budget.textContent=fmt(budget);
+    o_ad.textContent=ad.toFixed(1)+'%';
+    var st={}; ids.forEach(function(k){st[k]=document.getElementById(k).value});
+    try{localStorage.setItem('unitcalc',JSON.stringify(st))}catch(e){}
+  }
+  var chekEl,goalEl,marginEl,shareEl,convEl;
+  function bind(){
+    chekEl=document.getElementById('chek'); goalEl=document.getElementById('goal');
+    marginEl=document.getElementById('margin'); shareEl=document.getElementById('share'); convEl=document.getElementById('conv');
+    try{var s=JSON.parse(localStorage.getItem('unitcalc')); if(s)ids.forEach(function(k){if(s[k]!=null)document.getElementById(k).value=s[k]})}catch(e){}
+    ids.forEach(function(k){var el=document.getElementById(k); el.addEventListener('input',calc)});
+    calc();
+  }
+  function reset(){ids.forEach(function(k){document.getElementById(k).value=defs[k]});calc();}
+  bind();
+</script>
+</body>
+</html>
