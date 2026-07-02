@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор unit-економіки</title>
+<style>
+  :root{
+    --green:#0F3D33; --green2:#0F6E56; --greenL:#E1F5EE;
+    --blue:#1D4ED8; --blueL:#DDEBF7; --ink:#1f2a28; --mut:#6b7280; --bg:#f6f7f9; --line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:20px;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;color:var(--green);margin:0 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 18px}
+  .sub b{color:var(--green2)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .row:last-child{margin-bottom:0}
+  .lbl{font-size:14px;color:var(--mut);flex:0 0 150px}
+  input[type=text],input[type=number]{flex:1;min-width:0;font:inherit;border:1px solid #d5dbe2;border-radius:8px;padding:8px 10px;background:#fff}
+  input[type=number]{font-weight:700;color:var(--blue);background:var(--blueL);border-color:#c7d7f5;text-align:right}
+  input[type=text]{color:var(--ink)}
+  input[type=range]{flex:1;min-width:0;accent-color:var(--green2);height:22px}
+  .out{font-size:14px;font-weight:700;min-width:52px;text-align:right}
+  .unit{font-size:13px;color:var(--mut);min-width:32px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)} .lbl{flex-basis:120px}}
+  .m{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .m .cap{font-size:12px;color:var(--mut);margin:0 0 4px}
+  .m .val{font-size:20px;font-weight:700;margin:0;color:var(--ink)}
+  .m.hero{background:var(--greenL);border-color:#bfe0d4}
+  .m.hero .cap,.m.hero .val{color:var(--green)}
+  .m .tag{font-size:11px;color:var(--mut);margin:2px 0 0}
+  .note{font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}
+  .note b{color:var(--green)}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  button{font:inherit;font-size:13px;color:var(--green);background:#fff;border:1px solid #cdd8d4;border-radius:8px;padding:7px 14px;cursor:pointer}
+  button:hover{background:var(--greenL)}
+  .sec{font-size:12px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--green);border-radius:6px;padding:4px 10px;display:inline-block;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Калькулятор unit-економіки</h1>
+  <p class="sub">Вводиш дані клієнта — рахує наживо. <b id="who"></b></p>
+
+  <div class="card">
+    <span class="sec">ВХІДНІ ДАНІ</span>
+    <div class="row">
+      <span class="lbl">Клієнт</span>
+      <input type="text" id="name" placeholder="назва клієнта (необовʼязково)">
+    </div>
+    <div class="row">
+      <span class="lbl">Середній чек</span>
+      <input type="number" id="chek" placeholder="напр. 70000" step="1000">
+      <span class="unit">грн</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Ціль продажів / міс</span>
+      <input type="number" id="goal" placeholder="напр. 25" step="1">
+      <span class="unit">шт</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Маржа</span>
+      <input type="range" id="margin" min="0" max="80" value="40" step="1">
+      <span class="out" id="margin_v">40%</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Частка на рекламу</span>
+      <input type="range" id="share" min="0" max="100" value="20" step="1">
+      <span class="out" id="share_v">20%</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Конверсія лід→продаж</span>
+      <input type="range" id="conv" min="1" max="50" value="15" step="1">
+      <span class="out" id="conv_v">15%</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="m"><p class="cap">Маржа з продажу</p><p class="val" id="o_margin">—</p><p class="tag">чек − собівартість</p></div>
+    <div class="m"><p class="cap">Ліміт CAC</p><p class="val" id="o_cac">—</p><p class="tag">max за клієнта</p></div>
+    <div class="m hero"><p class="cap">Стеля ціни ліда</p><p class="val" id="o_cpl">—</p><p class="tag">max за лід</p></div>
+    <div class="m"><p class="cap">Потрібно лідів / міс</p><p class="val" id="o_leads">—</p></div>
+    <div class="m"><p class="cap">Бюджет / міс</p><p class="val" id="o_budget">—</p></div>
+    <div class="m"><p class="cap">Реклама від обороту</p><p class="val" id="o_ad">—</p></div>
+  </div>
+
+  <div class="note">
+    <b>Головна цифра — стеля ціни ліда.</b> Реальний CPL з кабінету має бути нижче за неї — тоді працюєш у плюс.
+    Конверсію став від того самого «ліда»: якщо CPL = вартість квіза, то конверсія квіз→продаж (нижча).
+  </div>
+
+  <div class="foot">
+    <span style="font-size:12px;color:var(--mut)">Заповни чек і ціль — решта порахується</span>
+    <button onclick="clearAll()">Очистити</button>
+  </div>
+</div>
+
+<script>
+  function fmt(n){return Math.round(n).toLocaleString('uk-UA')+' грн';}
+  function el(id){return document.getElementById(id);}
+  function calc(){
+    var name=el('name').value.trim();
+    el('who').textContent = name ? '· '+name : '';
+    var chek=parseFloat(el('chek').value), goal=parseFloat(el('goal').value),
+        m=+el('margin').value, s=+el('share').value, c=+el('conv').value;
+    el('margin_v').textContent=m+'%'; el('share_v').textContent=s+'%'; el('conv_v').textContent=c+'%';
+    var ready = chek>0 && goal>0;
+    if(!ready){
+      ['o_margin','o_cac','o_cpl','o_leads','o_budget','o_ad'].forEach(function(k){el(k).textContent='—';});
+      return;
+    }
+    var mUah=chek*m/100, cac=mUah*s/100, cpl=cac*c/100,
+        leads=Math.round(goal/(c/100)), budget=cac*goal,
+        turn=chek*goal, ad=turn>0?budget/turn*100:0;
+    el('o_margin').textContent=fmt(mUah);
+    el('o_cac').textContent=fmt(cac);
+    el('o_cpl').textContent=fmt(cpl);
+    el('o_leads').textContent=leads.toLocaleString('uk-UA');
+    el('o_budget').textContent=fmt(budget);
+    el('o_ad').textContent=ad.toFixed(1)+'%';
+  }
+  function clearAll(){
+    el('name').value=''; el('chek').value=''; el('goal').value='';
+    el('margin').value=40; el('share').value=20; el('conv').value=15;
+    calc();
+  }
+  ['name','chek','goal','margin','share','conv'].forEach(function(k){el(k).addEventListener('input',calc);});
+  calc();
+</script>
+</body>
+</html>
